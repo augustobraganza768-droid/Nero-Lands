@@ -1,0 +1,260 @@
+/* Thistledown. The HUD stays small and sits on the glass as plain marks and
+   type; menus and prices live in the world. No cards, pills or glows. */
+
+.gameroot[data-game='ranch'] { background: #2a3262; cursor: default; }
+.gameroot[data-game='ranch'] canvas.rc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+.rh { position: absolute; inset: 0; pointer-events: none; color: #fbf6ea; font-family: var(--sans); user-select: none; -webkit-user-select: none; }
+.rh, .rt { --ink-shadow: 0 1px 2px rgba(28, 22, 44, 0.55), 0 0 8px rgba(28, 22, 44, 0.25); }
+
+/* Anything a lesson has not brought in yet is simply not there. */
+.rh .gone, .rt .rt-btn.gone { display: none !important; }
+
+/* crosshair and count */
+.rh-cross { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; color: #fbf6ea; filter: drop-shadow(0 1px 1.5px rgba(28, 22, 44, 0.7)); }
+.rh-cross g { display: none; }
+.rh-cross[data-s='idle'] .x-idle, .rh-cross:not([data-s]) .x-idle { display: inline; }
+.rh-cross[data-s='target'] .x-target { display: inline; }
+.rh-cross[data-s='target'] { color: #fff3c8; animation: rh-breathe 0.9s ease-in-out infinite; }
+.rh-cross[data-s='prickly'] .x-prickly { display: inline; }
+.rh-cross[data-s='prickly'] { color: #f4b6a2; }
+.rh-cross[data-s='tag'] .x-tag { display: inline; }
+.rh-cross[data-s='tag'] { opacity: 0.8; }
+.rh-cross[data-s='none'] { display: none; }
+/* Fluff chosen and a blow from here would sell: a little funnel with the fluff dropping in. */
+.rh-cross[data-s='sell'] .x-sell { display: inline; }
+.rh-cross[data-s='sell'] { color: #ffd98a; animation: rh-breathe 0.9s ease-in-out infinite; }
+/* A downy chosen and a blow from here would land it in a pen: a little fence with the downy over it. */
+.rh-cross[data-s='pen'] .x-pen { display: inline; }
+.rh-cross[data-s='pen'] { color: #eaf3c6; animation: rh-breathe 0.9s ease-in-out infinite; }
+/* Food chosen and a blow from here would land in a feeder that takes it: a little hopper with the food over it. */
+.rh-cross[data-s='feeder'] .x-feeder { display: inline; }
+/* Round 12: food chosen, aimed at a hopper a blow would fall short of: aim higher (an arrow up over a little hopper). */
+.rh-cross[data-s='higher'] .x-higher { display: inline; }
+.rh-cross[data-s='higher'] { color: #f3e2b4; }
+.rh-cross[data-s='feeder'] { color: #f3e2b4; animation: rh-breathe 0.9s ease-in-out infinite; }
+@keyframes rh-breathe { 50% { transform: scale(1.12); } }
+/* A wild downy digging in: a ring round the crosshair fills as it tires, on a dark ink track (round 9) so the ring
+   and its gold tell read on bright grass by day. */
+.rh-cross .x-tug { display: none; transition: stroke-dashoffset 0.08s linear; }
+.rh-cross .x-tugink { display: none; stroke: rgba(22, 18, 38, 0.66); }
+.rh-cross.tug .x-tug, .rh-cross.tug .x-tugink { display: inline; }
+.rh-cross.tug { animation: none; }
+/* One that breaks free if you are slow (a brook diving for the pond): an outer ring of the time left, shrinking, warmer near the end. */
+/* The time ring sits on a dark ink track the whole way round, so the pale arc reads on grass and the
+   track shows how much time it started with (the sixth playtest's pale ring was lost on green). */
+/* (Round 9: a darker, wider track, so the arc's 6:1 holds on the brightest grass: production read 5.92 once.) */
+.rh-cross .x-ink { display: none; stroke: rgba(22, 18, 38, 0.74); stroke-width: 7px; }
+.rh-cross.tug.timed .x-ink { display: inline; }
+.rh-cross .x-left { display: none; stroke: #b9d4f6; transition: stroke-dashoffset 0.08s linear; }
+.rh-cross.tug.timed .x-left { display: inline; }
+.rh-cross.tug.timed.late .x-left { stroke: #ffc49a; }
+/* It puffs up to pull back (the tell, round 8): the whole ring goes a deep gold on its track and swells, a beat
+   before it turns warm (round 9: it was pale gold over the cream arc, faint by day). A fake puff only shivers: the
+   ring stays its pale cream, so the gold is the sign to read. */
+.rh-cross.tug.tell .x-tug { stroke: #ffb627; stroke-width: 4.6; transition: none; }
+.rh-cross.tug.tell .x-tugink { stroke: rgba(22, 18, 38, 0.82); stroke-width: 8.5; }
+.rh-cross.tug.tell { color: #ffd36a; transform: scale(1.22); transition: transform 0.12s ease-out; }
+.rh-cross.tug.feint { animation: rh-shiver 0.09s linear infinite; }
+@keyframes rh-shiver { 0% { transform: translate(-1.5px, 0) scale(1.06); } 50% { transform: translate(1.5px, 0) scale(1.06); } 100% { transform: translate(-1.5px, 0) scale(1.06); } }
+/* It pulls back: the ring goes warm and thick and pulses (let go of Pull); held on through it, the crosshair shakes. */
+.rh-cross.tug.back .x-tug { stroke: #ff8f5e; stroke-width: 4.2; transition: none; }
+.rh-cross.tug.back { color: #ffb08a; animation: rh-pull 0.32s ease-in-out infinite alternate; }
+.rh-cross.tug.back.strain { animation: rh-strain 0.07s linear infinite; }
+@keyframes rh-pull { from { transform: scale(1); } to { transform: scale(1.2); } }
+@keyframes rh-strain { 0% { transform: translate(-2px, 1px) scale(1.15); } 50% { transform: translate(2px, -1px) scale(1.15); } 100% { transform: translate(-2px, 1px) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .rh-cross.tug.back, .rh-cross.tug.back.strain, .rh-cross.tug.feint { animation: none; transform: scale(1.15); } }
+/* The rare one's fed window: a small ring over it on a dark track, emptying as its calm runs out, warm near the end. */
+/* (Round 8: 36 px, beside the downy rather than stacked over it with the arrow; it was about 15 px and hard to read at 10 m.) */
+.rh-fed { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; display: none; opacity: 0.95; filter: drop-shadow(0 1px 1.5px rgba(28, 22, 44, 0.6)); }
+/* (Not there at all when off: hidden by opacity alone it sat in the shell's corner.) */
+.rh-fed.on { display: block; }
+.rh-fed svg { width: 100%; height: 100%; display: block; }
+.rh-fed .f-ink { stroke: rgba(22, 18, 38, 0.55); }
+.rh-fed .f-arc { stroke: #f6e7b0; transition: stroke-dashoffset 0.2s linear; }
+.rh-fed.low .f-arc { stroke: #ffb58a; }
+/* The count by the crosshair sits on a soft ink backing, so it never runs into words in the world ("Sell²fluff", "by du14sk"). */
+.rh-count { position: absolute; left: calc(50% + 16px); top: calc(50% + 10px); font-family: var(--serif); font-variation-settings: 'SOFT' 100; font-size: 14px; font-weight: 600; line-height: 18px; padding: 0 7px; border-radius: 9px; background: rgba(36, 30, 52, 0.62); text-shadow: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rh-count:empty { display: none; }
+/* Clear of the time ring while one shows (it touched the ring), and moved off the sell crate's sign. */
+/* (Round 9: a step further, as the time ring's track is wider and the crosshair shivers a little bigger on a fake puff.) */
+.rh-cross.tug.timed + .rh-count { left: calc(50% + 24px); top: calc(50% + 19px); }
+.rh-count.named { font-style: italic; font-weight: 500; }
+.rh-count.full { color: #ffd9a8; }
+
+/* coins and the hour, top right, plain */
+.rh-coins { position: absolute; top: calc(12px + var(--safe-t)); right: 16px; font-family: var(--serif); font-variation-settings: 'SOFT' 100; font-weight: 650; font-size: 19px; letter-spacing: 0.01em; text-shadow: var(--ink-shadow); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; }
+.rh-coins i { width: 11px; height: 11px; border-radius: 50%; background: #f2c25e; box-shadow: inset 0 0 0 1.5px #b9862a; display: inline-block; }
+.rh-arc { position: absolute; top: calc(40px + var(--safe-t)); right: 14px; width: 66px; height: 24px; color: #fbf6ea; opacity: 0.85; filter: drop-shadow(0 1px 1px rgba(28, 22, 44, 0.6)); }
+.rh-arc svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* prompts and notes near the middle */
+.rh-prompt { position: absolute; left: 50%; top: calc(50% + 46px); transform: translateX(-50%); font-family: var(--serif); font-variation-settings: 'SOFT' 100; font-size: 16px; font-weight: 550; text-shadow: var(--ink-shadow); white-space: nowrap; opacity: 0; transition: opacity 0.15s; display: flex; align-items: center; gap: 8px; }
+.rh-prompt.on { opacity: 1; }
+.rh-prompt kbd { font-family: var(--sans); font-size: 12px; font-weight: 700; min-width: 20px; height: 20px; padding: 0 5px; display: inline-grid; place-items: center; border: 1.5px solid currentColor; border-radius: 4px; text-shadow: none; box-shadow: 0 1px 2px rgba(28, 22, 44, 0.5); }
+/* The note under the crosshair sits on an ink backing, upright (round 9: "12 sweetroots by the gate, to start them."
+   was pale italic over bright grass, unreadable). */
+.rh-say { position: absolute; left: 50%; top: calc(50% + 72px); transform: translateX(-50%); font-family: var(--serif); font-variation-settings: 'SOFT' 100; font-size: 15px; font-weight: 560; line-height: 21px; padding: 2px 10px; border-radius: 11px; background: rgba(36, 30, 52, 0.72); text-shadow: none; white-space: nowrap; opacity: 0; transition: opacity 0.2s; color: #fff1dc; }
+.rh-say.on { opacity: 1; }
+.rh-zone { position: absolute; left: 50%; top: calc(64px + var(--safe-t)); transform: translateX(-50%); font-family: var(--serif); font-variation-settings: 'SOFT' 100, 'WONK' 1; font-style: italic; font-size: 26px; font-weight: 500; text-shadow: var(--ink-shadow); opacity: 0; transition: opacity 0.8s; white-space: nowrap; letter-spacing: 0.02em; }
+.rh-zone.on { opacity: 1; }
+.rh-click { position: absolute; left: 50%; top: calc(50% + 30px); transform: translateX(-50%); font-family: var(--serif); font-style: italic; font-size: 16px; text-shadow: var(--ink-shadow); opacity: 0; transition: opacity 0.2s; }
+.rh-click.on { opacity: 0.95; }
+
+/* the lesson's spot, when it is out of view: a chevron on the edge pointing at it */
+.rh-edge { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; color: #fff1c4; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s linear 0.25s; filter: drop-shadow(0 1px 2px rgba(28, 22, 44, 0.7)); }
+.rh-edge.on { opacity: 0.95; visibility: visible; transition: opacity 0.25s, visibility 0s; }
+.rh-edge svg { width: 100%; height: 100%; display: block; }
+
+/* the field journal: a torn page that slides up from the bottom left */
+/* It sits a little above the bottom edge, rotation and all (the sixth playtest's desktop page ran 13 px off it). */
+.rh-page { pointer-events: none; position: absolute; left: max(18px, 4vw); bottom: calc(18px + var(--safe-b)); width: min(300px, calc(100% - 120px)); padding: 26px 18px 22px 30px; color: #2b3354;
+  background: #f4ecd6;
+  transform: translateY(calc(100% + 40px)) rotate(-2.2deg); transform-origin: 20% 100%; visibility: hidden; transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.1), visibility 0s linear 0.55s; }
+.rh-page::before { content: ''; position: absolute; left: 22px; top: 0; bottom: 0; width: 1.5px; background: rgba(196, 92, 80, 0.45); }
+.rh-page.up { transform: translateY(0) rotate(-2.2deg); visibility: visible; transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.1), visibility 0s; }
+.rh-page h4, .rh-pause h4 { margin: 0 0 6px; font-family: var(--serif); font-variation-settings: 'SOFT' 100, 'WONK' 1; font-style: italic; font-weight: 600; font-size: 15px; letter-spacing: 0.02em; color: #8a4a3a; }
+.rh-page ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.rh-page li { display: flex; gap: 8px; align-items: flex-start; font-family: var(--serif); font-variation-settings: 'SOFT' 100, 'WONK' 1; font-style: italic; font-size: 17px; --lh: 26px; line-height: var(--lh); }
+/* The rules belong to the lines of writing, not the paper: every line of an entry sits on
+   its own rule just under the baseline, whatever the padding, heading or gaps above it. */
+.rh-page li, .rh-pause ol li, .rh-pause .notes li, .rh-pause .now {
+  background-image: repeating-linear-gradient(180deg, transparent 0 calc(var(--lh) * 0.82), rgba(86, 110, 168, 0.22) calc(var(--lh) * 0.82) calc(var(--lh) * 0.82 + 1px), transparent calc(var(--lh) * 0.82 + 1px) var(--lh));
+}
+.rh-page li .box { flex: none; width: 18px; height: 18px; margin-top: 4px; color: #2b3354; }
+/* A line that must wrap wraps evenly, never leaving one word alone ("...to shoo / it.", the seventh playtest). */
+.rh-page li span { text-wrap: balance; }
+.rh-page li .tick { stroke-dasharray: 24; stroke-dashoffset: 24; color: #3c6a3a; stroke: #3c6a3a; }
+.rh-page li.done .tick { stroke-dashoffset: 0; }
+.rh-page li.done span { text-decoration: line-through; text-decoration-color: rgba(43, 51, 84, 0.7); text-decoration-thickness: 1.5px; opacity: 0.7; }
+.rh-page li.fresh .tick { animation: rh-tick 0.5s 0.5s ease-out both; }
+.rh-page li.now .tick { animation: rh-tick 0.35s 0.05s ease-out both; }
+/* A lesson is one line: no heading, a little more room around it. */
+.rh-page.lesson { padding-top: 24px; padding-bottom: 18px; }
+/* With no lesson up, the next goal sits on the page in the same hand, a shade quieter. */
+.rh-page.goal li span { opacity: 0.86; }
+@keyframes rh-tick { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+
+/* pause: a bigger page in the middle */
+.rh-pause { position: absolute; left: 50%; top: 50%; width: min(380px, calc(100% - 40px)); transform: translate(-50%, -46%) rotate(-1deg); padding: 34px 26px 24px 40px; color: #2b3354; pointer-events: auto;
+  background: #f4ecd6;
+  opacity: 0; visibility: hidden; transition: opacity 0.2s, transform 0.25s; filter: drop-shadow(0 6px 10px rgba(20, 16, 36, 0.45)); }
+.rh-pause::before { content: ''; position: absolute; left: 28px; top: 0; bottom: 0; width: 1.5px; background: rgba(196, 92, 80, 0.45); }
+.rh-pause.on { opacity: 1; visibility: visible; transform: translate(-50%, -50%) rotate(-1deg); }
+.rh-pause .when { font-family: var(--serif); font-variation-settings: 'SOFT' 100, 'WONK' 1; font-weight: 650; font-size: 22px; margin-bottom: 8px; }
+.rh-pause ol { margin: 0 0 8px; padding-left: 20px; font-family: var(--serif); font-style: italic; font-size: 14px; --lh: 20px; line-height: var(--lh); }
+.rh-pause ol li.done { text-decoration: line-through; text-decoration-color: rgba(43, 51, 84, 0.6); opacity: 0.55; }
+.rh-pause .now { margin: 0 0 10px; font-family: var(--serif); font-style: italic; font-size: 17px; --lh: 24px; line-height: var(--lh); color: #8a4a3a; }
+.rh-pause .now::before { content: 'Now: '; font-style: normal; font-weight: 650; }
+.rh-pause .notes { margin: 0 0 8px; padding-left: 0; list-style: none; font-size: 13px; --lh: 19px; line-height: var(--lh); opacity: 0.85; }
+.rh-pause .notes li { margin-bottom: 3px; }
+.rh-pause .keys { margin: 0 0 12px; font-size: 13px; line-height: 1.5; opacity: 0.8; }
+/* The pause page carries the journal; the small page waits behind it. */
+.rh.paused .rh-page { visibility: hidden; }
+.rh-pause { max-height: calc(100% - 96px - var(--safe-t) - var(--safe-b)); overflow-y: auto; overscroll-behavior: contain; }
+.rh-pause .acts { display: grid; gap: 2px; }
+.rh-pause button { all: unset; cursor: pointer; font-family: var(--serif); font-variation-settings: 'SOFT' 100, 'WONK' 1; font-size: 19px; font-weight: 600; line-height: 34px; color: #2b3354; justify-self: start; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.rh-pause button.focus, .rh-pause button:hover, .rh-pause button:focus-visible { text-decoration-color: #8a4a3a; }
+.rh-pause button.focus::before { content: ''; display: inline-block; width: 8px; height: 8px; margin: 0 8px 2px -16px; border-radius: 50%; background: #8a4a3a; }
+
+/* sleep fade */
+.rh-fade { position: absolute; inset: 0; background: #0e1028; opacity: 0; pointer-events: none; }
+.rh-fade.go { animation: rh-sleep 1.25s ease-in-out; }
+@keyframes rh-sleep { 0% { opacity: 0; } 32% { opacity: 1; } 48% { opacity: 1; } 100% { opacity: 0; } }
+
+/* tap targets over the bellows' slot windows, and its body (flicks to the next slot) */
+.rh-bellows { position: absolute; z-index: 3; left: 0; top: 0; padding: 0; border: 0; background: transparent; pointer-events: auto; display: none; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rh-slotpoint { position: absolute; z-index: 3; left: 0; top: 0; width: 0; height: 0; pointer-events: none; display: none; }
+.rh-slotpoint.on { display: block; }
+.rh-slotpoint::after { content: ''; position: absolute; left: -7px; top: -34px; width: 11px; height: 11px; border-right: 3.5px solid #fbf0d4; border-bottom: 3.5px solid #fbf0d4; transform: rotate(45deg); filter: drop-shadow(0 1px 1.5px rgba(20, 16, 36, 0.7)); animation: rh-point 0.8s ease-in-out infinite alternate; }
+@keyframes rh-point { from { translate: 0 -5px; } to { translate: 0 1px; } }
+@media (prefers-reduced-motion: reduce) { .rh-slotpoint::after { animation: none; } }
+/* The chosen window wears a cream ring on every device; each window carries a small icon of what it holds. */
+.rh-slotsel { position: absolute; z-index: 3; left: 0; top: 0; box-sizing: border-box; border-radius: 50%; border: 3px solid #fbf0d4; box-shadow: 0 0 0 1.5px rgba(28, 22, 44, 0.65), inset 0 0 0 1.5px rgba(28, 22, 44, 0.65); pointer-events: none; display: none; }
+.rh-slotsel.on { display: block; }
+.rh-slotico { position: absolute; z-index: 3; left: 0; top: 0; pointer-events: none; display: none; }
+.rh-slotico.on { display: block; }
+.rh-slotico svg { width: 100%; height: 100%; display: block; overflow: visible; fill: none; stroke: #2a2216; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; paint-order: stroke; filter: drop-shadow(0 0 1.2px rgba(251, 240, 212, 0.95)); }
+.rh-slotico svg .f { fill: #2a2216; stroke: none; }
+.rh.paused .rh-slotsel, .rh.paused .rh-slotico { display: none; }
+/* Slot windows sit above the stick's capture zone (a lesson may say to tap any window) and below the buttons. */
+.rh-slotbtn { position: absolute; z-index: 5; left: 0; top: 0; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; pointer-events: auto; display: none; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* Held: a cream ring draws round the window; when it closes, the window tips out. */
+.rh-slotbtn::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; opacity: 0; pointer-events: none; }
+.rh-slotbtn.holding::after { opacity: 1; background: conic-gradient(rgba(251, 240, 212, 0.9) var(--fill, 0%), transparent 0); -webkit-mask: radial-gradient(circle, transparent 62%, #000 64%); mask: radial-gradient(circle, transparent 62%, #000 64%); animation: rh-hold 0.55s linear forwards; }
+@property --fill { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes rh-hold { from { --fill: 0%; } to { --fill: 100%; } }
+
+/* ---------------------------------------------------------------- touch */
+/* Stacking under touch: the look pad lies lowest, the bellows (tap to change
+   slot) above it, and the stick and buttons on top, so a thumb that lands on
+   an overlap always moves, draws or puffs. The layer hides while paused. */
+.rt { position: absolute; inset: 0; pointer-events: none; display: none; color: #fbf6ea; }
+.rt.on { display: block; }
+.rt-look { position: absolute; z-index: 2; right: 0; top: 0; width: 50%; bottom: 0; pointer-events: auto; touch-action: none; }
+.rt-stick { position: absolute; z-index: 4; left: 0; top: 30%; width: 44%; bottom: 0; pointer-events: auto; touch-action: none; }
+/* The stick's resting circle sits 8 px or more clear of the windows' tap targets (round 8). */
+.rt-base { position: absolute; left: 77px; top: calc(100% - 140px); width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 2px solid rgba(251, 246, 234, 0.55); background: rgba(34, 28, 50, 0.16); opacity: 0.5; transition: opacity 0.15s; }
+.rt-base.on { opacity: 1; transition: none; }
+.rt-base.rim { border-color: #fff1c4; }
+.rt-knob { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(251, 246, 234, 0.82); box-shadow: 0 2px 6px rgba(20, 16, 36, 0.35); }
+.rt-btn { position: absolute; z-index: 6; pointer-events: auto; touch-action: none; border-radius: 50%; padding: 0; display: grid; place-items: center; border: 2px solid rgba(251, 246, 234, 0.7); background: rgba(34, 28, 50, 0.3); color: #fbf6ea; -webkit-tap-highlight-color: transparent; transition: transform 0.06s ease, background 0.1s; }
+.rt-btn .ic { width: 52%; height: 52%; display: block; filter: drop-shadow(0 1px 1px rgba(20, 16, 36, 0.5)); }
+.rt-btn .ic svg { width: 100%; height: 100%; display: block; }
+.rt-btn.down { transform: scale(0.92); background: rgba(34, 28, 50, 0.55); }
+.rt-btn .lb { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; white-space: nowrap; text-shadow: var(--ink-shadow); }
+/* The action buttons sit in the bottom-right corner, under the right thumb's
+   resting place, so the middle of the right half is free for looking. */
+.rt-draw { right: 16px; bottom: calc(22px + var(--safe-b)); width: 86px; height: 86px; }
+.rt-puff { right: 112px; bottom: calc(30px + var(--safe-b)); width: 64px; height: 64px; }
+/* Pull and Blow carry their names inside the circle, under the icon, so the
+   lessons can name them and nothing hangs off the screen edge. */
+.rt-draw, .rt-puff, .rt-jump { align-content: center; row-gap: 2px; }
+.rt-draw .ic { width: 38px; height: 38px; }
+.rt-puff .ic { width: 28px; height: 28px; }
+.rt-jump .ic { width: 24px; height: 24px; }
+.rt-draw .lb, .rt-puff .lb, .rt-jump .lb { position: static; transform: none; line-height: 1; letter-spacing: 0.02em; }
+.rt-puff .lb, .rt-jump .lb { font-size: 11px; }
+.rt-jump { right: 28px; bottom: calc(124px + var(--safe-b)); width: 56px; height: 56px; }
+/* Use sits with the thumb buttons, above Jump on the right (it sat in the middle of the view and covered the world). */
+.rt-act { right: 22px; bottom: calc(214px + var(--safe-b)); width: 64px; height: 64px; display: none; }
+.rt-act.show { display: grid; }
+/* While tags hang, the Use button sits off them (placed from the tags' place on screen). */
+.rt-act.free { right: auto; bottom: auto; margin: 0; }
+/* Round 10: Jump steps aside while Use takes its place (six tags hanging over Use's own). */
+.rt-jump.tucked { display: none; }
+.rt-pause { right: 14px; top: calc(72px + var(--safe-t)); width: 40px; height: 40px; border-width: 1.5px; }
+.rt-pause .ic { width: 40%; height: 40%; }
+#app[data-device='touch'] .rh-click { display: none; }
+/* On touch the Use button carries the label; the middle stays clear. */
+.rh.rh-touch .rh-prompt { display: none; }
+/* Tall phones: buttons sit higher, above the bellows tucked in at the bottom. */
+@media (max-aspect-ratio: 4/5) {
+  /* Pull and Blow sit a little to the right, clear of the slot windows' tap targets. */
+  .rt-draw { right: 14px; bottom: calc(26px + var(--safe-b)); width: 80px; height: 80px; }
+  .rt-puff { right: 100px; bottom: calc(34px + var(--safe-b)); width: 60px; height: 60px; }
+  .rt-jump { right: 26px; bottom: calc(124px + var(--safe-b)); width: 56px; height: 56px; }
+  .rt-act { right: 22px; bottom: calc(214px + var(--safe-b)); }
+  /* The journal comes down from the top on a tall phone, small, and never blocks the stick. */
+  .rh-page { top: calc(66px + var(--safe-t)); bottom: auto; left: 12px; width: min(236px, calc(100% - 96px)); padding: 16px 12px 12px 26px; transform: translateY(-140%) rotate(-1.4deg); transform-origin: 20% 0%; }
+  .rh-page.up { transform: translateY(0) rotate(-1.4deg); }
+  .rh-page { top: calc(72px + var(--safe-t)); }
+  .rh-page::before { left: 18px; }
+  .rh-page h4 { font-size: 13px; margin-bottom: 3px; }
+  .rh-page li { font-size: 14px; --lh: 20px; gap: 6px; }
+  .rh-page li .box { width: 14px; height: 14px; margin-top: 3px; }
+  .rh-page.lesson { width: min(262px, calc(100% - 108px)); padding: 18px 12px 12px 26px; }
+  .rh-page.lesson li { font-size: 15px; --lh: 20px; }
+  /* The zone's name comes up below the journal page, not behind it. */
+  .rh-zone { top: calc(204px + var(--safe-t)); font-size: 24px; }
+}
+/* A plain line of news on the journal page (no box: a fact is not a task), its words under the lines above. */
+.rh-page li.plain { padding-left: 26px; }
+@media (max-aspect-ratio: 4/5) { .rh-page li.plain { padding-left: 20px; } }
+/* Round 9: tucked away while the price board's tags hang, so the board's "Fluff prices, day N" row shows. */
+.rh-page.tucked { opacity: 0 !important; visibility: hidden; transition: opacity 0.15s, visibility 0s 0.15s; }
+
+/* Nero Lands: warmer cream and a little more contrast on the original glass HUD. */
+.rh { color:#fff5df; }
+.rh, .rt { --ink-shadow:0 1px 3px #18271f99, 0 0 8px #18271f55; }
+.rh-cross { color:#fff5df; }
